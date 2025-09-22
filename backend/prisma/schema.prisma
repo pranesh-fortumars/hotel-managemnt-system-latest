@@ -1,0 +1,77 @@
+// Prisma schema for Hotel Management
+// Default uses SQLite for dev; switch to Postgres by changing provider/url
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Employee {
+  id        Int      @id @default(autoincrement())
+  name      String
+  role      String   // chef | waiter | hall | admin | other
+  createdAt DateTime @default(now())
+
+  shifts     Shift[]
+  attendance Attendance[]
+  orders     Order[] @relation("ChefOrders")
+}
+
+model Shift {
+  id         String   @id
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  employeeId Int
+  date       DateTime
+  startTime  String
+  endTime    String
+  role       String
+  status     String   // scheduled | in_progress | completed
+}
+
+model Attendance {
+  id         String   @id
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  employeeId Int
+  date       DateTime
+  clockIn    DateTime
+  clockOut   DateTime?
+}
+
+model Order {
+  id           Int       @id @default(autoincrement())
+  tableNumber  Int
+  status       String    // queued | in_progress | ready | served
+  priority     String    // LOW | NORMAL | HIGH | VIP | URGENT
+  customerName String
+  orderTime    DateTime  @default(now())
+
+  items   OrderItem[]
+  chef    Employee? @relation("ChefOrders", fields: [chefId], references: [id])
+  chefId  Int?
+}
+
+model OrderItem {
+  id       Int    @id @default(autoincrement())
+  order    Order  @relation(fields: [orderId], references: [id])
+  orderId  Int
+  name     String
+  quantity Int
+  price    Float
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  dishId    Int
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+}
+
+model Loyalty {
+  customerId String @id
+  points     Int    @default(0)
+}
